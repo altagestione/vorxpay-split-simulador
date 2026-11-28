@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VORX PAY | SIMULADOR INTERATIVO DE SPLIT DE RECEBÍVEIS (Estimativa)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            vorx: {
+              purple: '#9900CC',
+              magenta: '#CC3399',
+              slate: '#334155',
+              lilacBg: '#F3E8FF',
+              lilacText: '#6B21A8',
+              lilacBorder: '#D8B4FE',
+              greenBg: '#DCFCE7',
+              greenText: '#15803D',
+              redBg: '#FEE2E2',
+              redText: '#B91C1C',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Campos editáveis em lilás suave (#F3E8FF) conforme v12 */
+    .vorx-input {
+      background-color: #F3E8FF;
+      color: #6B21A8;
+      border: 1px solid #D8B4FE;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      transition: all 0.15s ease-in-out;
+    }
+    .vorx-input:focus {
+      outline: none;
+      border-color: #9900CC;
+      box-shadow: 0 0 0 3px rgba(153, 0, 204, 0.18);
+      background-color: #FAF5FF;
+    }
+    .vorx-input:hover {
+      border-color: #C084FC;
+    }
+
+    /* Campo calculado com fundo lilás (#F3E8FF) */
+    .vorx-lilac-cell {
+      background-color: #F3E8FF;
+      color: #6B21A8;
+      border: 1px solid #D8B4FE;
+      border-radius: 0.5rem;
+      font-weight: 600;
+    }
+
+    @media print {
+      body {
+        background-color: #FFFFFF !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+      }
+      .vorx-input,
+      .vorx-lilac-cell {
+        border: 1px solid #CBD5E1 !important;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Barra Superior de Navegação e Ações Rápidas -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <!-- Marca e Botões Mobile -->
+      <div class="flex items-center justify-between w-full sm:w-auto gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg flex items-center justify-center text-white font-extrabold text-sm shadow-sm" style="background: linear-gradient(135deg, #9900CC 0%, #CC3399 100%);">
+            VP
+          </div>
+          <div>
+            <span class="font-extrabold text-slate-900 tracking-tight text-base">VORX PAY</span>
+            <span class="hidden md:inline-block text-xs text-slate-500 ml-1.5 font-medium">· Split de Recebíveis (v12)</span>
+          </div>
+        </div>
+
+        <div class="flex sm:hidden items-center gap-1.5">
+          <button
+            type="button"
+            onclick="resetDefaults()"
+            class="px-2.5 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 active:scale-95 transition text-xs font-semibold cursor-pointer"
+          >
+            Restaurar Padrão (v12)
+          </button>
+          <button
+            type="button"
+            onclick="window.print()"
+            class="px-3 py-2 rounded-lg text-white text-xs font-semibold shadow-sm active:scale-95 transition cursor-pointer"
+            style="background-color: #9900CC;"
+          >
+            Imprimir / PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Abas Principais -->
+      <nav class="flex bg-slate-100 p-1 rounded-xl w-full sm:w-auto" role="tablist">
+        <button
+          id="tab-btn-simulador"
+          role="tab"
+          aria-selected="true"
+          onclick="switchTab('simulador')"
+          class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-150 bg-white text-[#9900CC] shadow-sm cursor-pointer"
+        >
+          Simulador de Split
+        </button>
+        <button
+          id="tab-btn-juridico"
+          role="tab"
+          aria-selected="false"
+          onclick="switchTab('juridico')"
+          class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-150 text-slate-600 hover:text-slate-900 cursor-pointer"
+        >
+          Base Jurídica e Tecnologia
+        </button>
+      </nav>
+
+      <!-- Botões de Ação Desktop -->
+      <div class="hidden sm:flex items-center gap-2.5">
+        <button
+          type="button"
+          onclick="resetDefaults()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-400 text-xs font-semibold transition cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Restaurar Padrão (v12)
+        </button>
+        <button
+          type="button"
+          onclick="window.print()"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-white text-xs font-semibold transition shadow-sm hover:opacity-95 cursor-pointer"
+          style="background-color: #9900CC;"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notificação Visual Discreta -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0 no-print">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2.5 border border-slate-700">
+      <span class="w-2 h-2 rounded-full bg-[#CC3399]"></span>
+      <span id="toast-message">Padrões da versão v12 restaurados.</span>
+    </div>
+  </div>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-7 print-container">
+
+    <!-- ===================================================================== -->
+    <!-- ABA 1: SIMULADOR DE SPLIT                                             -->
+    <!-- ===================================================================== -->
+    <section id="view-simulador" class="space-y-6">
+
+      <!-- Banner Principal Superior (#9900CC) -->
+      <div class="rounded-xl overflow-hidden shadow-sm border border-purple-900/10 bg-white">
+        <div class="px-5 py-4 text-white" style="background-color: #9900CC;">
+          <h1 class="text-base sm:text-lg md:text-xl font-extrabold tracking-tight uppercase">
+            VORX PAY | SIMULADOR INTERATIVO DE SPLIT DE RECEBÍVEIS (Estimativa)
+          </h1>
+        </div>
+        <div class="px-5 py-2.5 bg-slate-100 border-t border-slate-200">
+          <p class="text-xs sm:text-sm italic font-medium" style="color: #334155;">
+            Ferramenta comercial editável para demonstração de eficiência tributária, eliminação de bitributação e fluxo financeiro
+          </p>
+        </div>
+      </div>
+
+      <!-- Grade Superior: Parâmetros (7 cols) + Regra de Divisão & Custos de Serviço (5 cols) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- SEÇÃO 1: PARÂMETROS DA OPERAÇÃO -->
+        <div class="lg:col-span-7 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="px-4 py-3 text-white font-bold text-xs sm:text-sm tracking-wide uppercase" style="background-color: #CC3399;">
+            1. PARÂMETROS DA OPERAÇÃO (CÉLULAS EM LILÁS EDITÁVEIS)
+          </div>
+
+          <div class="divide-y divide-slate-200">
+            <!-- Segmento de Atuação (ordem alfabética + "Outro" por último) -->
+            <div class="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/70 transition">
+              <label for="input-segmento" class="text-xs sm:text-sm text-slate-800 font-normal">
+                Segmento de Atuação
+              </label>
+              <select
+                id="input-segmento"
+                class="vorx-input w-full sm:w-56 px-3 py-2 text-xs sm:text-sm text-right cursor-pointer"
+              >
+                <option value="Academia" selected>Academia</option>
+                <option value="Clínica de estética">Clínica de estética</option>
+                <option value="Clínica ou consultório">Clínica ou consultório</option>
+                <option value="Comércio">Comércio</option>
+                <option value="Franquia ou rede">Franquia ou rede</option>
+                <option value="Imobiliária">Imobiliária</option>
+                <option value="Indústria">Indústria</option>
+                <option value="Marketplace">Marketplace</option>
+                <option value="Material de construção">Material de construção</option>
+                <option value="Odontologia">Odontologia</option>
+                <option value="Oficina mecânica">Oficina mecânica</option>
+                <option value="Restaurante">Restaurante</option>
+                <option value="Salão ou barbearia">Salão ou barbearia</option>
+                <option value="Veterinária ou petshop">Veterinária ou petshop</option>
+                <option value="Vestuário">Vestuário</option>
+                <option value="Outro">Outro</option>
+              </select>
+            </div>
+
+            <!-- Faturamento Bruto Mensal / Venda (R$) -->
+            <div class="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/70 transition">
+              <label for="input-faturamento" class="text-xs sm:text-sm text-slate-800 font-normal">
+                Faturamento Bruto Mensal / Venda (R$)
+              </label>
+              <input
+                id="input-faturamento"
+                type="text"
+                inputmode="decimal"
+                value="R$ 100.000,00"
+                class="vorx-input w-full sm:w-56 px-3 py-2 text-xs sm:text-sm text-right"
+              />
+            </div>
+
+            <!-- Alíquota Efetiva de Imposto da Empresa (%) -->
+            <div class="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/70 transition">
+              <label for="input-aliquota" class="text-xs sm:text-sm text-slate-800 font-normal">
+                Alíquota Efetiva de Imposto da Empresa (%)
+              </label>
+              <input
+                id="input-aliquota"
+                type="text"
+                inputmode="decimal"
+                value="12,00%"
+                class="vorx-input w-full sm:w-56 px-3 py-2 text-xs sm:text-sm text-right"
+              />
+            </div>
+
+            <!-- Taxa de Antecipação Sem Split — Concorrência (%) -->
+            <div class="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/70 transition">
+              <label for="input-taxa-concorrencia" class="text-xs sm:text-sm text-slate-800 font-normal">
+                Taxa de Antecipação Sem Split — Concorrência (%)
+              </label>
+              <input
+                id="input-taxa-concorrencia"
+                type="text"
+                inputmode="decimal"
+                value="0,00%"
+                class="vorx-input w-full sm:w-56 px-3 py-2 text-xs sm:text-sm text-right"
+              />
+            </div>
+
+            <!-- Prazo de Liquidação Padrão ("D+1", "D+30"), padrão "D+30" -->
+            <div class="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/70 transition">
+              <label for="input-prazo" class="text-xs sm:text-sm text-slate-800 font-normal">
+                Prazo de Liquidação Padrão
+              </label>
+              <select
+                id="input-prazo"
+                class="vorx-input w-full sm:w-56 px-3 py-2 text-xs sm:text-sm text-right cursor-pointer"
+              >
+                <option value="D+1">D+1</option>
+                <option value="D+30" selected>D+30</option>
+              </select>
+            </div>
+
+            <!-- Taxa de Antecipação Com Split — Vorx Pay (%) (3,49% em D+1; em branco em D+30; fundo #F3E8FF) -->
+            <div class="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/70 transition">
+              <span class="text-xs sm:text-sm text-slate-800 font-normal">
+                Taxa de Antecipação Com Split — Vorx Pay (%)
+              </span>
+              <div
+                id="display-taxa-vorx-antecipacao"
+                class="vorx-lilac-cell w-full sm:w-56 px-3 py-2 text-xs sm:text-sm text-right min-h-[38px] flex items-center justify-end select-none"
+                title="3,49% quando o Prazo de Liquidação Padrão for D+1; em branco quando for D+30"
+              ></div>
+            </div>
+
+            <!-- Taxa mensal da Vorx Pay (%) -->
+            <div class="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/70 transition">
+              <label for="input-taxa-mensal-vorx" class="text-xs sm:text-sm text-slate-800 font-normal">
+                Taxa mensal da Vorx Pay (%)
+              </label>
+              <input
+                id="input-taxa-mensal-vorx"
+                type="text"
+                inputmode="decimal"
+                value="0,00%"
+                class="vorx-input w-full sm:w-56 px-3 py-2 text-xs sm:text-sm text-right"
+              />
+            </div>
+
+            <!-- Custo mensal da Cappta (R$) -->
+            <div class="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/70 transition">
+              <label for="input-custo-cappta" class="text-xs sm:text-sm text-slate-800 font-normal">
+                Custo mensal da Cappta (R$)
+              </label>
+              <input
+                id="input-custo-cappta"
+                type="text"
+                inputmode="decimal"
+                value="R$ 29,90"
+                class="vorx-input w-full sm:w-56 px-3 py-2 text-xs sm:text-sm text-right"
+              />
+            </div>
+
+            <!-- Custo mensal por Maquininha POS (R$) -->
+            <div class="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/70 transition">
+              <label for="input-custo-pos" class="text-xs sm:text-sm text-slate-800 font-normal">
+                Custo mensal por Maquininha POS (R$)
+              </label>
+              <input
+                id="input-custo-pos"
+                type="text"
+                inputmode="decimal"
+                value="R$ 79,90"
+                class="vorx-input w-full sm:w-56 px-3 py-2 text-xs sm:text-sm text-right"
+              />
+            </div>
+
+            <!-- Quantidade de Maquininhas POS (unid.) -->
+            <div class="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/70 transition">
+              <label for="input-qtd-pos" class="text-xs sm:text-sm text-slate-800 font-normal">
+                Quantidade de Maquininhas POS (unid.)
+              </label>
+              <input
+                id="input-qtd-pos"
+                type="number"
+                min="0"
+                step="1"
+                value="1"
+                class="vorx-input w-full sm:w-56 px-3 py-2 text-xs sm:text-sm text-right"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUNA DIREITA: SEÇÃO 2 (REGRA DE DIVISÃO) + BLOCO AUXILIAR (CUSTOS DE SERVIÇO) -->
+        <div class="lg:col-span-5 space-y-6">
+
+          <!-- SEÇÃO 2: REGRA DE DIVISÃO (SPLIT NA ORIGEM) -->
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-4 py-3 text-white font-bold text-xs sm:text-sm tracking-wide uppercase" style="background-color: #CC3399;">
+              2. REGRA DE DIVISÃO (SPLIT NA ORIGEM)
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="text-white text-xs font-semibold" style="background-color: #334155;">
+                    <th class="py-2.5 px-3.5">Participante / Recebedor</th>
+                    <th class="py-2.5 px-3 text-right w-28">% Divisão</th>
+                    <th class="py-2.5 px-3.5 text-right w-36">Valor Bruto (R$)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 text-xs sm:text-sm">
+                  <!-- Empresa Principal -->
+                  <tr class="hover:bg-slate-50/70">
+                    <td class="py-2.5 px-3.5 text-slate-800 font-normal">
+                      Empresa Principal (Estabelecimento)
+                    </td>
+                    <td class="py-2 px-3 text-right">
+                      <input
+                        id="input-pct-empresa"
+                        type="text"
+                        inputmode="decimal"
+                        value="60,0%"
+                        aria-label="Percentual Empresa Principal"
+                        class="vorx-input w-24 px-2.5 py-1.5 text-xs sm:text-sm text-right"
+                      />
+                    </td>
+                    <td id="cell-bruto-empresa" class="py-2.5 px-3.5 text-right font-medium text-slate-900 whitespace-nowrap">
+                      R$ 60.000,00
+                    </td>
+                  </tr>
+
+                  <!-- Parceiro (Ex: Profissional) -> Calculado automaticamente como (1 - % Empresa) -->
+                  <tr class="hover:bg-slate-50/70">
+                    <td class="py-2.5 px-3.5 text-slate-800 font-normal">
+                      Parceiro (Ex: Profissional)
+                    </td>
+                    <td id="cell-pct-parceiro" class="py-2.5 px-3 text-right font-semibold text-slate-900 whitespace-nowrap">
+                      40,0%
+                    </td>
+                    <td id="cell-bruto-parceiro" class="py-2.5 px-3.5 text-right font-medium text-slate-900 whitespace-nowrap">
+                      R$ 40.000,00
+                    </td>
+                  </tr>
+
+                  <!-- TOTAL DISTRIBUÍDO -->
+                  <tr class="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300">
+                    <td class="py-2.5 px-3.5 text-xs sm:text-sm">TOTAL DISTRIBUÍDO</td>
+                    <td id="cell-pct-total" class="py-2.5 px-3 text-right text-xs sm:text-sm">100,0%</td>
+                    <td id="cell-bruto-total" class="py-2.5 px-3.5 text-right text-xs sm:text-sm whitespace-nowrap">R$ 100.000,00</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Validação 100% -->
+            <div id="split-validation-banner" class="px-4 py-2.5 text-xs font-semibold border-t border-slate-200" style="color: #9900CC; background-color: #FAF5FF;">
+              ✔ Divisão 100% balanceada com o faturamento.
+            </div>
+          </div>
+
+          <!-- BLOCO AUXILIAR: DETALHAMENTO CUSTOS DE SERVIÇO (VORX PAY) -->
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-4 py-3 text-white font-bold text-xs sm:text-sm tracking-wide uppercase" style="background-color: #CC3399;">
+              DETALHAMENTO CUSTOS DE SERVIÇO (VORX PAY)
+            </div>
+
+            <div class="divide-y divide-slate-200 text-xs sm:text-sm">
+              <div class="px-4 py-2.5 flex items-center justify-between gap-2">
+                <span class="text-slate-700">Taxa Mensal Vorx Pay (Sobre Faturamento Bruto)</span>
+                <span id="cell-srv-taxa-vorx" class="font-medium text-slate-900 whitespace-nowrap">R$ 0,00</span>
+              </div>
+              <div class="px-4 py-2.5 flex items-center justify-between gap-2">
+                <span class="text-slate-700">Custo Mensal Cappta</span>
+                <span id="cell-srv-cappta" class="font-medium text-slate-900 whitespace-nowrap">R$ 29,90</span>
+              </div>
+              <div class="px-4 py-2.5 flex items-center justify-between gap-2">
+                <span class="text-slate-700">Custo Total Maquininhas POS (Qtd. x Valor Unit.)</span>
+                <span id="cell-srv-pos" class="font-medium text-slate-900 whitespace-nowrap">R$ 79,90</span>
+              </div>
+              <div class="px-4 py-2.5 bg-slate-100 flex items-center justify-between gap-2 font-bold text-slate-900 border-t border-slate-300">
+                <span>Total Mensal Serviço (VorxPay + Cappta + Maquininha)</span>
+                <span id="cell-srv-total" class="whitespace-nowrap">R$ 109,80</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- SEÇÃO 3: COMPARATIVO TRIBUTÁRIO E FINANCEIRO                        -->
+      <!-- =================================================================== -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-4 py-3 text-white font-bold text-xs sm:text-sm tracking-wide uppercase" style="background-color: #9900CC;">
+          3. COMPARATIVO TRIBUTÁRIO E FINANCEIRO: MODELO TRADICIONAL VS. VORX PAY
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[700px]">
+            <thead>
+              <tr class="text-white text-xs sm:text-sm font-semibold" style="background-color: #334155;">
+                <th class="py-3 px-4 w-[46%]">Indicador Financeiro / Fiscal</th>
+                <th class="py-3 px-4 text-right w-[18%]">Sem Split (Tradicional)</th>
+                <th class="py-3 px-4 text-right w-[18%]">Com Split (Vorx Pay)</th>
+                <th class="py-3 px-4 text-right w-[18%]">Diferença / Benefício</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-xs sm:text-sm">
+
+              <!-- 1. Base de Cálculo Tributável da Empresa Principal -->
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-3 px-4 text-slate-800 font-normal">
+                  Base de Cálculo Tributável da Empresa Principal (Receita Reportada DIMP/e-Financeira)
+                </td>
+                <td id="cmp-base-sem" class="py-3 px-4 text-right text-slate-900 font-medium whitespace-nowrap">
+                  R$ 100.000,00
+                </td>
+                <td id="cmp-base-com" class="py-3 px-4 text-right text-slate-900 font-medium whitespace-nowrap">
+                  R$ 60.000,00
+                </td>
+                <!-- Diferença / Benefício em branco/vazio -->
+                <td class="py-3 px-4 text-right bg-white"></td>
+              </tr>
+
+              <!-- 2. Imposto Devido pela Empresa Principal (Mensal) -->
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-3 px-4 text-slate-900 font-normal">
+                  Imposto Devido pela Empresa Principal (Mensal)
+                </td>
+                <td id="cmp-imposto-sem" class="py-3 px-4 text-right font-bold whitespace-nowrap" style="color: #B91C1C;">
+                  R$ 12.000,00
+                </td>
+                <td id="cmp-imposto-com" class="py-3 px-4 text-right font-bold whitespace-nowrap" style="color: #B91C1C;">
+                  R$ 7.200,00
+                </td>
+                <td id="cmp-imposto-dif" class="py-3 px-4 text-right bg-white text-slate-900 font-normal whitespace-nowrap">
+                  R$ 4.800,00
+                </td>
+              </tr>
+
+              <!-- 3. Taxa de Antecipação D+1 da Empresa Principal -->
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-3 px-4 text-slate-800 font-normal">
+                  Taxa de Antecipação D+1 da Empresa Principal
+                </td>
+                <td id="cmp-antecip-sem" class="py-3 px-4 text-right text-slate-900 font-normal whitespace-nowrap">
+                  R$ 0,00
+                </td>
+                <td id="cmp-antecip-com" class="py-3 px-4 text-right text-slate-900 font-normal whitespace-nowrap">
+                  R$ 0,00
+                </td>
+                <td id="cmp-antecip-dif" class="py-3 px-4 text-right bg-white text-slate-900 font-normal whitespace-nowrap">
+                  R$ 0,00
+                </td>
+              </tr>
+
+              <!-- 4. Custo Total do Serviço Adotado (Sem Split editável em #F3E8FF iniciando em R$ 0,00) -->
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-3 px-4 text-slate-800 font-normal">
+                  Custo Total do Serviço Adotado
+                </td>
+                <td class="py-2 px-4 text-right whitespace-nowrap">
+                  <input
+                    id="input-srv-sem-split"
+                    type="text"
+                    inputmode="decimal"
+                    value="R$ 0,00"
+                    aria-label="Custo Total do Serviço Adotado Sem Split"
+                    class="vorx-input w-32 px-2.5 py-1.5 text-xs sm:text-sm text-right"
+                  />
+                </td>
+                <td id="cmp-srv-com" class="py-3 px-4 text-right text-slate-900 font-normal whitespace-nowrap">
+                  R$ 109,80
+                </td>
+                <td id="cmp-srv-dif" class="py-3 px-4 text-right bg-white text-slate-900 font-normal whitespace-nowrap">
+                  -R$ 109,80
+                </td>
+              </tr>
+
+              <!-- 5. Custo Total da Empresa Principal (Imposto + Taxa D+1 + Serviço) -->
+              <tr>
+                <td class="py-3 px-4 text-slate-900 font-normal">
+                  Custo Total da Empresa Principal (Imposto + Taxa D+1 + Serviço)
+                </td>
+                <td id="cmp-custo-sem" class="py-3 px-4 text-right font-bold whitespace-nowrap" style="background-color: #FEE2E2; color: #B91C1C;">
+                  R$ 12.000,00
+                </td>
+                <td id="cmp-custo-com" class="py-3 px-4 text-right font-bold whitespace-nowrap" style="background-color: #FEE2E2; color: #B91C1C;">
+                  R$ 7.309,80
+                </td>
+                <td id="cmp-custo-dif" class="py-3 px-4 text-right bg-white text-slate-900 font-normal whitespace-nowrap">
+                  R$ 4.690,20
+                </td>
+              </tr>
+
+              <!-- 6. Receita Líquida Mensal da Empresa Principal -->
+              <tr>
+                <td class="py-3 px-4 text-slate-900 font-semibold">
+                  Receita Líquida Mensal da Empresa Principal (após Repasses, Impostos, Taxa D+1 e Serviço)
+                </td>
+                <td id="cmp-liquida-sem" class="py-3 px-4 text-right text-slate-900 font-bold whitespace-nowrap">
+                  R$ 48.000,00
+                </td>
+                <td id="cmp-liquida-com" class="py-3 px-4 text-right text-slate-900 font-normal whitespace-nowrap">
+                  R$ 52.690,20
+                </td>
+                <td id="cmp-liquida-dif" class="py-3 px-4 text-right font-bold whitespace-nowrap" style="background-color: #DCFCE7; color: #15803D;">
+                  R$ 4.690,20
+                </td>
+              </tr>
+
+              <!-- 7. Economia Anual Projetada da Empresa Principal (12 Meses) -->
+              <tr>
+                <td class="py-3 px-4 text-slate-900 font-bold">
+                  Economia Anual Projetada da Empresa Principal (12 Meses)
+                </td>
+                <td id="cmp-anual-sem" class="py-3 px-4 text-right text-slate-700 font-normal whitespace-nowrap">
+                  R$ 0,00
+                </td>
+                <td id="cmp-anual-com" class="py-3 px-4 text-right text-slate-900 font-semibold whitespace-nowrap">
+                  R$ 56.282,40
+                </td>
+                <td id="cmp-anual-dif" class="py-3 px-4 text-right font-bold whitespace-nowrap" style="background-color: #DCFCE7; color: #15803D;">
+                  R$ 56.282,40
+                </td>
+              </tr>
+
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Nota de Rodapé -->
+      <div class="px-4 py-3 bg-slate-100 rounded-xl border border-slate-200 text-xs text-slate-600 italic leading-relaxed">
+        * Nota: Simulação ilustrativa de Split Puro. A redução tributária depende da atividade, regime (Simples, Presumido ou Real) e emissão de NFS-e/NF-e segregada por participante.
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 2: BASE JURÍDICA E TECNOLOGIA                                     -->
+    <!-- ===================================================================== -->
+    <section id="view-juridico" class="hidden space-y-6">
+
+      <!-- Banner Superior (#9900CC) -->
+      <div class="rounded-xl overflow-hidden shadow-sm border border-purple-900/10 bg-white">
+        <div class="px-5 py-4 text-white" style="background-color: #9900CC;">
+          <h2 class="text-base sm:text-lg md:text-xl font-extrabold tracking-tight uppercase">
+            VORX PAY | SEGURANÇA JURÍDICA, REGULAÇÃO E DIFERENCIAIS
+          </h2>
+        </div>
+        <div class="px-5 py-2.5 bg-slate-100 border-t border-slate-200">
+          <p class="text-xs sm:text-sm text-slate-600 italic font-medium">
+            Resumo executivo para apoio comercial
+          </p>
+        </div>
+      </div>
+
+      <!-- Tabela A: Comparativo Tecnológico e Operacional -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-4 py-3 text-white font-bold text-xs sm:text-sm tracking-wide uppercase" style="background-color: #CC3399;">
+          A. COMPARATIVO TECNOLÓGICO E OPERACIONAL
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[640px]">
+            <thead>
+              <tr class="text-white text-xs sm:text-sm font-semibold" style="background-color: #334155;">
+                <th class="py-3 px-4 w-[32%]">Funcionalidade / Serviço</th>
+                <th class="py-3 px-4 text-center w-[15%]">Vorx Pay</th>
+                <th class="py-3 px-4 text-center w-[18%]">Adquirentes Tradicionais</th>
+                <th class="py-3 px-4 w-[35%]">Impacto para a Empresa</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-xs sm:text-sm">
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-3 px-4 font-semibold text-slate-800">Repasses por split de recebíveis</td>
+                <td class="py-3 px-4 text-center font-bold" style="color: #15803D;">✔ Sim</td>
+                <td class="py-3 px-4 text-center font-bold" style="color: #B91C1C;">✖ Não</td>
+                <td class="py-3 px-4 text-slate-600">Elimina transferências manuais e erros operacionais de fechamento.</td>
+              </tr>
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-3 px-4 font-semibold text-slate-800">Split na origem (reduz sobreposição de impostos)</td>
+                <td class="py-3 px-4 text-center font-bold" style="color: #15803D;">✔ Sim</td>
+                <td class="py-3 px-4 text-center font-bold" style="color: #B91C1C;">✖ Não</td>
+                <td class="py-3 px-4 text-slate-600">Evita que valores de terceiros transitem como receita tributável da empresa.</td>
+              </tr>
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-3 px-4 font-semibold text-slate-800">Autenticação 3DS em vendas por link de pagamento</td>
+                <td class="py-3 px-4 text-center font-bold" style="color: #15803D;">✔ Sim</td>
+                <td class="py-3 px-4 text-center font-bold" style="color: #B91C1C;">✖ Não</td>
+                <td class="py-3 px-4 text-slate-600">Maior segurança antifraude e redução drástica de chargebacks em vendas online.</td>
+              </tr>
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-3 px-4 font-semibold text-slate-800">Maquininha, Pix, boleto e link no mesmo painel</td>
+                <td class="py-3 px-4 text-center font-bold" style="color: #15803D;">✔ Sim</td>
+                <td class="py-3 px-4 text-center font-bold" style="color: #B91C1C;">✖ Não</td>
+                <td class="py-3 px-4 text-slate-600">Conciliação unificada e aplicação de regras de split em múltiplos canais de venda.</td>
+              </tr>
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-3 px-4 font-semibold text-slate-800">Consultoria sobre elisão fiscal e planejamento tributário</td>
+                <td class="py-3 px-4 text-center font-bold" style="color: #15803D;">✔ Sim</td>
+                <td class="py-3 px-4 text-center font-bold" style="color: #B91C1C;">✖ Não</td>
+                <td class="py-3 px-4 text-slate-600">Apoio técnico para estruturar a operação junto ao contador com respaldo jurídico.</td>
+              </tr>
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-3 px-4 font-semibold text-slate-800">Atendimento consultivo e 100% humanizado</td>
+                <td class="py-3 px-4 text-center font-bold" style="color: #15803D;">✔ Sim</td>
+                <td class="py-3 px-4 text-center font-bold" style="color: #B91C1C;">✖ Não</td>
+                <td class="py-3 px-4 text-slate-600">Acompanhamento dedicado desde a implantação até a gestão contínua da agenda.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tabela B: Pilares Regulatórios e Modelos Operacionais -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-4 py-3 text-white font-bold text-xs sm:text-sm tracking-wide uppercase" style="background-color: #CC3399;">
+          B. PILARES REGULATÓRIOS E MODELOS OPERACIONAIS
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[640px]">
+            <thead>
+              <tr class="text-white text-xs sm:text-sm font-semibold" style="background-color: #334155;">
+                <th class="py-3 px-4 w-[35%]">Pilar / Conceito</th>
+                <th class="py-3 px-4 w-[65%]">Fundamento Técnico e Jurídico</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-xs sm:text-sm">
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-3 px-4 font-bold text-slate-800">1. Infraestrutura Regulada (BCB)</td>
+                <td class="py-3 px-4 text-slate-700 leading-relaxed">
+                  Operação processada sobre a infraestrutura da <strong>Cappta</strong> (Instituição de Pagamento autorizada pelo Banco Central do Brasil), em conformidade com a Lei nº 12.865/2013, Resolução BCB nº 150/2021 e registro obrigatório de Unidades de Recebíveis (URs) na registradora <strong>CERC</strong> (Resolução BCB nº 264/2022).
+                </td>
+              </tr>
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-3 px-4 font-bold text-slate-800">2. Split Puro (Segregação na Origem)</td>
+                <td class="py-3 px-4 text-slate-700 leading-relaxed">
+                  A transação nasce dividida desde a captura, direcionando cada parcela diretamente ao CNPJ/CPF dos participantes envolvidos, acompanhada da emissão de documentos fiscais (NFS-e/NF-e) individuais diretamente ao consumidor final.
+                </td>
+              </tr>
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-3 px-4 font-bold text-slate-800">3. Split com Transferência a Terceiros</td>
+                <td class="py-3 px-4 text-slate-700 leading-relaxed">
+                  Modelo baseado na cessão de crédito / unidades de recebíveis (Código Civil, arts. 286 a 298), indicado para quitação automatizada de fornecedores ou prestadores de retaguarda que não possuem relação direta com o cliente final.
+                </td>
+              </tr>
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-3 px-4 font-bold text-slate-800">4. Conformidade Fiscal (DIMP / e-Financeira)</td>
+                <td class="py-3 px-4 text-slate-700 leading-relaxed">
+                  O reporte das operações financeiras aos Fiscos Estaduais e à Receita Federal (Ato COTEPE/ICMS — DIMP e e-Financeira) reflete exatamente o valor efetivamente liquidado para cada participante, garantindo rastreabilidade e transparência.
+                </td>
+              </tr>
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-3 px-4 font-bold text-slate-800">5. Preparação para Reforma Tributária</td>
+                <td class="py-3 px-4 text-slate-700 leading-relaxed">
+                  Alinhado à Lei Complementar 214/2025 (IBS e CBS), que institui o recolhimento de tributos via split payment na liquidação financeira da transação.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="border-t border-slate-200 bg-white mt-8 py-4 px-4 text-center text-xs text-slate-500 no-print">
+    VORX PAY · Simulador Interativo de Split de Recebíveis (v12)
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- MOTOR DE CÁLCULO, MÁSCARAS PT-BR E INTERATIVIDADE (V12)                -->
+  <!-- ======================================================================= -->
+  <script>
+    // Valores padrão da versão VorxPay_Split_Recebiveis_Simulacoes-v12.xlsx
+    const DEFAULTS = {
+      segmento: 'Academia',
+      faturamento: 100000.00,
+      aliquota: 12.00,
+      taxaConcorrencia: 0.00,
+      prazo: 'D+30',
+      taxaMensalVorx: 0.00,
+      custoCappta: 29.90,
+      custoPos: 79.90,
+      qtdPos: 1,
+      pctEmpresa: 60.0,
+      srvSemSplit: 0.00
+    };
+
+    const currencyFormatter = new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+
+    function formatCurrency(value) {
+      let num = Number(value);
+      if (!isFinite(num) || isNaN(num)) num = 0;
+      if (Math.abs(num) < 0.005) num = 0;
+      return currencyFormatter.format(num);
+    }
+
+    function formatPercent(value, decimals = 2) {
+      let num = Number(value);
+      if (!isFinite(num) || isNaN(num)) num = 0;
+      if (Math.abs(num) < 1e-9) num = 0;
+      return num.toLocaleString('pt-BR', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      }) + '%';
+    }
+
+    /**
+     * Converte string PT-BR ("R$ 100.000,00", "12,00%", "60,0%") para número decimal
+     */
+    function parseLocaleNumber(raw) {
+      if (typeof raw === 'number') return isFinite(raw) ? raw : 0;
+      if (!raw) return 0;
+      const cleaned = String(raw)
+        .replace(/[R$\s%]/g, '')
+        .replace(/\./g, '')
+        .replace(',', '.');
+      const parsed = parseFloat(cleaned);
+      return isNaN(parsed) ? 0 : parsed;
+    }
+
+    // Elementos do DOM
+    const elSegmento = document.getElementById('input-segmento');
+    const elFaturamento = document.getElementById('input-faturamento');
+    const elAliquota = document.getElementById('input-aliquota');
+    const elTaxaConcorrencia = document.getElementById('input-taxa-concorrencia');
+    const elPrazo = document.getElementById('input-prazo');
+    const elDisplayTaxaVorxAntecip = document.getElementById('display-taxa-vorx-antecipacao');
+    const elTaxaMensalVorx = document.getElementById('input-taxa-mensal-vorx');
+    const elCustoCappta = document.getElementById('input-custo-cappta');
+    const elCustoPos = document.getElementById('input-custo-pos');
+    const elQtdPos = document.getElementById('input-qtd-pos');
+    const elPctEmpresa = document.getElementById('input-pct-empresa');
+    const elSrvSemSplit = document.getElementById('input-srv-sem-split');
+
+    /**
+     * Recalcula todos os blocos conforme as regras exatas da v12
+     */
+    function recalculate() {
+      // Parâmetros
+      const faturamento = Math.max(0, parseLocaleNumber(elFaturamento.value));
+      const aliquotaDec = Math.max(0, parseLocaleNumber(elAliquota.value)) / 100;
+      const taxaConcorrenciaDec = Math.max(0, parseLocaleNumber(elTaxaConcorrencia.value)) / 100;
+      const prazo = elPrazo.value; // 'D+1' ou 'D+30'
+      const taxaMensalVorxDec = Math.max(0, parseLocaleNumber(elTaxaMensalVorx.value)) / 100;
+      const custoCappta = Math.max(0, parseLocaleNumber(elCustoCappta.value));
+      const custoPosUnit = Math.max(0, parseLocaleNumber(elCustoPos.value));
+      const qtdPos = Math.max(0, Math.floor(parseFloat(elQtdPos.value) || 0));
+
+      // Taxa de Antecipação Com Split — Vorx Pay (%): 3,49% em D+1; em branco em D+30
+      const isD1 = prazo === 'D+1';
+      const taxaAntecipVorxDec = isD1 ? 0.0349 : 0;
+      elDisplayTaxaVorxAntecip.textContent = isD1 ? '3,49%' : '';
+
+      // Regra de Divisão: % Empresa editável; % Parceiro = 100% - % Empresa (limitado entre 0% e 100%)
+      let pctEmpresa = parseLocaleNumber(elPctEmpresa.value);
+      if (pctEmpresa < 0) pctEmpresa = 0;
+      if (pctEmpresa > 100) pctEmpresa = 100;
+      const pctParceiro = Math.max(0, Number((100 - pctEmpresa).toFixed(4)));
+      const pctTotal = pctEmpresa + pctParceiro;
+
+      const brutoEmpresa = faturamento * (pctEmpresa / 100);
+      const brutoParceiro = faturamento * (pctParceiro / 100);
+      const brutoTotal = brutoEmpresa + brutoParceiro;
+
+      document.getElementById('cell-pct-parceiro').textContent = formatPercent(pctParceiro, 1);
+      document.getElementById('cell-bruto-empresa').textContent = formatCurrency(brutoEmpresa);
+      document.getElementById('cell-bruto-parceiro').textContent = formatCurrency(brutoParceiro);
+      document.getElementById('cell-pct-total').textContent = formatPercent(pctTotal, 1);
+      document.getElementById('cell-bruto-total').textContent = formatCurrency(brutoTotal);
+
+      const banner = document.getElementById('split-validation-banner');
+      if (Math.abs(pctTotal - 100) < 0.001) {
+        banner.textContent = '✔ Divisão 100% balanceada com o faturamento.';
+        banner.style.color = '#9900CC';
+        banner.style.backgroundColor = '#FAF5FF';
+      } else {
+        banner.textContent = '⚠ Ajuste os percentuais para totalizar 100,0%.';
+        banner.style.color = '#B91C1C';
+        banner.style.backgroundColor = '#FEE2E2';
+      }
+
+      // Detalhamento Custos de Serviço (Vorx Pay)
+      const srvTaxaVorx = faturamento * taxaMensalVorxDec;
+      const srvCappta = custoCappta;
+      const srvPosTotal = custoPosUnit * qtdPos;
+      const srvTotalVorx = srvTaxaVorx + srvCappta + srvPosTotal;
+
+      document.getElementById('cell-srv-taxa-vorx').textContent = formatCurrency(srvTaxaVorx);
+      document.getElementById('cell-srv-cappta').textContent = formatCurrency(srvCappta);
+      document.getElementById('cell-srv-pos').textContent = formatCurrency(srvPosTotal);
+      document.getElementById('cell-srv-total').textContent = formatCurrency(srvTotalVorx);
+
+      // Comparativo Tributário e Financeiro
+      // 1. Base de Cálculo Tributável
+      const baseSem = faturamento;
+      const baseCom = brutoEmpresa;
+      document.getElementById('cmp-base-sem').textContent = formatCurrency(baseSem);
+      document.getElementById('cmp-base-com').textContent = formatCurrency(baseCom);
+
+      // 2. Imposto Devido pela Empresa Principal (Mensal)
+      const impostoSem = baseSem * aliquotaDec;
+      const impostoCom = baseCom * aliquotaDec;
+      const impostoDif = impostoSem - impostoCom;
+      document.getElementById('cmp-imposto-sem').textContent = formatCurrency(impostoSem);
+      document.getElementById('cmp-imposto-com').textContent = formatCurrency(impostoCom);
+      document.getElementById('cmp-imposto-dif').textContent = formatCurrency(impostoDif);
+
+      // 3. Taxa de Antecipação D+1 da Empresa Principal
+      const antecipSem = faturamento * taxaConcorrenciaDec;
+      const antecipCom = faturamento * taxaAntecipVorxDec;
+      const antecipDif = antecipSem - antecipCom;
+      document.getElementById('cmp-antecip-sem').textContent = formatCurrency(antecipSem);
+      document.getElementById('cmp-antecip-com').textContent = formatCurrency(antecipCom);
+      document.getElementById('cmp-antecip-dif').textContent = formatCurrency(antecipDif);
+
+      // 4. Custo Total do Serviço Adotado (Sem Split editável; Com Split = Total Mensal Serviço Vorx Pay)
+      const srvSem = Math.max(0, parseLocaleNumber(elSrvSemSplit.value));
+      const srvCom = srvTotalVorx;
+      const srvDif = srvSem - srvCom;
+      document.getElementById('cmp-srv-com').textContent = formatCurrency(srvCom);
+      document.getElementById('cmp-srv-dif').textContent = formatCurrency(srvDif);
+
+      // 5. Custo Total da Empresa Principal (Imposto + Taxa D+1 + Serviço)
+      const custoTotalSem = impostoSem + antecipSem + srvSem;
+      const custoTotalCom = impostoCom + antecipCom + srvCom;
+      const custoTotalDif = custoTotalSem - custoTotalCom;
+      document.getElementById('cmp-custo-sem').textContent = formatCurrency(custoTotalSem);
+      document.getElementById('cmp-custo-com').textContent = formatCurrency(custoTotalCom);
+      document.getElementById('cmp-custo-dif').textContent = formatCurrency(custoTotalDif);
+
+      // 6. Receita Líquida Mensal da Empresa Principal
+      const liquidaSem = faturamento - brutoParceiro - custoTotalSem;
+      const liquidaCom = brutoEmpresa - custoTotalCom;
+      const liquidaDif = liquidaCom - liquidaSem;
+      document.getElementById('cmp-liquida-sem').textContent = formatCurrency(liquidaSem);
+      document.getElementById('cmp-liquida-com').textContent = formatCurrency(liquidaCom);
+      document.getElementById('cmp-liquida-dif').textContent = formatCurrency(liquidaDif);
+
+      // 7. Economia Anual Projetada da Empresa Principal (12 Meses)
+      const anualSem = 0;
+      const anualCom = custoTotalDif * 12;
+      const anualDif = custoTotalDif * 12;
+      document.getElementById('cmp-anual-sem').textContent = formatCurrency(anualSem);
+      document.getElementById('cmp-anual-com').textContent = formatCurrency(anualCom);
+      document.getElementById('cmp-anual-dif').textContent = formatCurrency(anualDif);
+    }
+
+    /**
+     * Máscaras e eventos para inputs numéricos em PT-BR
+     */
+    function bindFormattedInput(inputEl, formatType, decimals = 2, clampMax100 = false) {
+      inputEl.addEventListener('focus', () => {
+        const currentVal = parseLocaleNumber(inputEl.value);
+        inputEl.value = currentVal === 0 ? '' : currentVal.toLocaleString('pt-BR', {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: decimals,
+          useGrouping: false
+        });
+        inputEl.select();
+      });
+
+      inputEl.addEventListener('input', () => {
+        if (clampMax100) {
+          let v = parseLocaleNumber(inputEl.value);
+          if (v > 100) {
+            inputEl.value = '100';
+          }
+        }
+        recalculate();
+      });
+
+      inputEl.addEventListener('blur', () => {
+        let val = Math.max(0, parseLocaleNumber(inputEl.value));
+        if (clampMax100 && val > 100) val = 100;
+        if (formatType === 'currency') {
+          inputEl.value = formatCurrency(val);
+        } else if (formatType === 'percent') {
+          inputEl.value = formatPercent(val, decimals);
+        }
+        recalculate();
+      });
+    }
+
+    bindFormattedInput(elFaturamento, 'currency', 2, false);
+    bindFormattedInput(elAliquota, 'percent', 2, false);
+    bindFormattedInput(elTaxaConcorrencia, 'percent', 2, false);
+    bindFormattedInput(elTaxaMensalVorx, 'percent', 2, false);
+    bindFormattedInput(elCustoCappta, 'currency', 2, false);
+    bindFormattedInput(elCustoPos, 'currency', 2, false);
+    bindFormattedInput(elPctEmpresa, 'percent', 1, true);
+    bindFormattedInput(elSrvSemSplit, 'currency', 2, false);
+
+    elPrazo.addEventListener('change', recalculate);
+    elSegmento.addEventListener('change', recalculate);
+    elQtdPos.addEventListener('input', recalculate);
+    elQtdPos.addEventListener('blur', () => {
+      const val = Math.max(0, Math.floor(parseFloat(elQtdPos.value) || 0));
+      elQtdPos.value = val;
+      recalculate();
+    });
+
+    /**
+     * Troca entre as duas abas da aplicação
+     */
+    function switchTab(tabName) {
+      const viewSim = document.getElementById('view-simulador');
+      const viewJur = document.getElementById('view-juridico');
+      const btnSim = document.getElementById('tab-btn-simulador');
+      const btnJur = document.getElementById('tab-btn-juridico');
+
+      const activeClass = 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-150 bg-white text-[#9900CC] shadow-sm cursor-pointer';
+      const inactiveClass = 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-150 text-slate-600 hover:text-slate-900 cursor-pointer';
+
+      if (tabName === 'simulador') {
+        viewSim.classList.remove('hidden');
+        viewJur.classList.add('hidden');
+        btnSim.className = activeClass;
+        btnSim.setAttribute('aria-selected', 'true');
+        btnJur.className = inactiveClass;
+        btnJur.setAttribute('aria-selected', 'false');
+      } else {
+        viewSim.classList.add('hidden');
+        viewJur.classList.remove('hidden');
+        btnJur.className = activeClass;
+        btnJur.setAttribute('aria-selected', 'true');
+        btnSim.className = inactiveClass;
+        btnSim.setAttribute('aria-selected', 'false');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * Restaura os valores padrão exatos da versão v12
+     */
+    function resetDefaults() {
+      elSegmento.value = DEFAULTS.segmento;
+      elFaturamento.value = formatCurrency(DEFAULTS.faturamento);
+      elAliquota.value = formatPercent(DEFAULTS.aliquota, 2);
+      elTaxaConcorrencia.value = formatPercent(DEFAULTS.taxaConcorrencia, 2);
+      elPrazo.value = DEFAULTS.prazo;
+      elTaxaMensalVorx.value = formatPercent(DEFAULTS.taxaMensalVorx, 2);
+      elCustoCappta.value = formatCurrency(DEFAULTS.custoCappta);
+      elCustoPos.value = formatCurrency(DEFAULTS.custoPos);
+      elQtdPos.value = DEFAULTS.qtdPos;
+      elPctEmpresa.value = formatPercent(DEFAULTS.pctEmpresa, 1);
+      elSrvSemSplit.value = formatCurrency(DEFAULTS.srvSemSplit);
+
+      recalculate();
+      showToast('Valores padrão da versão v12 restaurados.');
+    }
+
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      toastMsg.textContent = message;
+      toast.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 2500);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      recalculate();
+    });
+  </script>
+</body>
+</html>
