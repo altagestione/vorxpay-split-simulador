@@ -17,7 +17,7 @@
       line-height: 1.4;
     }
     .container {
-      max-width: 900px;
+      max-width: 920px;
       margin: 0 auto;
     }
     .topbar {
@@ -97,13 +97,13 @@
     }
     .campo-label {
       float: left;
-      width: 62%;
+      width: 60%;
       font-size: 13px;
       padding-top: 4px;
     }
     .campo-input-wrap {
       float: right;
-      width: 36%;
+      width: 38%;
       text-align: right;
     }
     input[type="number"], select {
@@ -118,8 +118,13 @@
       text-align: right;
     }
     select {
-      width: 130px;
+      width: 150px;
       text-align: left;
+    }
+    .input-mini {
+      width: 88px !important;
+      padding: 3px 5px !important;
+      font-size: 11px !important;
     }
     table {
       width: 100%;
@@ -170,13 +175,40 @@
       float: right;
       font-weight: bold;
     }
+    .texto-vermelho {
+      color: #dc2626;
+    }
+    .texto-vermelho-bold {
+      color: #dc2626;
+      font-weight: bold;
+    }
+    .dif-normal {
+      color: #334155;
+      font-weight: normal;
+    }
     .beneficio-pos {
       color: #15803d;
       font-weight: bold;
     }
-    .beneficio-neg {
-      color: #b91c1c;
+    .juridico-item {
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+    .juridico-item:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+    .juridico-titulo {
       font-weight: bold;
+      color: #3b0764;
+      font-size: 13px;
+      margin-bottom: 3px;
+    }
+    .juridico-texto {
+      font-size: 12px;
+      color: #334155;
     }
   </style>
 </head>
@@ -204,9 +236,16 @@
         <div class="campo-input-wrap">
           <select id="segmento" onchange="calcular()">
             <option value="Academia" selected="selected">Academia</option>
-            <option value="Clínica / Saúde">Clínica / Saúde</option>
-            <option value="Estética / Beleza">Estética / Beleza</option>
-            <option value="Varejo / Serviços">Varejo / Serviços</option>
+            <option value="Clínica">Clínica</option>
+            <option value="Comércio">Comércio</option>
+            <option value="Franquia/Rede">Franquia/Rede</option>
+            <option value="Imobiliária">Imobiliária</option>
+            <option value="Oficina">Oficina</option>
+            <option value="Restaurante">Restaurante</option>
+            <option value="Salão">Salão</option>
+            <option value="Veterinária">Veterinária</option>
+            <option value="Vestuário">Vestuário</option>
+            <option value="Outro">Outro</option>
           </select>
         </div>
       </div>
@@ -222,6 +261,16 @@
         <div class="campo-label">Alíquota Efetiva de Imposto da Empresa (%)</div>
         <div class="campo-input-wrap">
           <input type="number" id="aliquota" value="12" step="0.1" oninput="calcular()" onchange="calcular()">
+        </div>
+      </div>
+
+      <div class="campo-linha">
+        <div class="campo-label">Prazo de Liquidação Padrão</div>
+        <div class="campo-input-wrap">
+          <select id="prazoLiquidacao" onchange="calcular()">
+            <option value="D+1">D+1</option>
+            <option value="D+30" selected="selected">D+30</option>
+          </select>
         </div>
       </div>
 
@@ -350,13 +399,13 @@
             <td>Base Tributável (Empresa)</td>
             <td class="num" id="baseSem">R$ 100.000,00</td>
             <td class="num" id="baseCom">R$ 60.000,00</td>
-            <td class="num" id="baseDif">-R$ 40.000,00</td>
+            <td class="num" id="baseDif"></td>
           </tr>
           <tr>
             <td>Imposto Mensal (Empresa)</td>
-            <td class="num" id="impSem">R$ 12.000,00</td>
-            <td class="num" id="impCom">R$ 7.200,00</td>
-            <td class="num beneficio-pos" id="impDif">+R$ 4.800,00</td>
+            <td class="num texto-vermelho" id="impSem">R$ 12.000,00</td>
+            <td class="num texto-vermelho" id="impCom">R$ 7.200,00</td>
+            <td class="num dif-normal" id="impDif">R$ 4.800,00</td>
           </tr>
           <tr>
             <td>Taxa Antecipação</td>
@@ -365,16 +414,18 @@
             <td class="num" id="antDif">R$ 0,00</td>
           </tr>
           <tr>
-            <td>Custo Total do Serviço</td>
-            <td class="num">R$ 0,00</td>
-            <td class="num" id="servCom">R$ 109,80</td>
-            <td class="num" id="servDif">-R$ 109,80</td>
+            <td>Custo Total de Serviço Adotado</td>
+            <td class="num">
+              <input type="number" id="custoServSem" class="input-mini texto-vermelho-bold" value="0" step="10" oninput="calcular()" onchange="calcular()">
+            </td>
+            <td class="num texto-vermelho-bold" id="servCom">R$ 109,80</td>
+            <td class="num" id="servDif">R$ 109,80</td>
           </tr>
           <tr class="destaque-linha">
             <td>Custo Total (Imposto + Antec. + Serv.)</td>
-            <td class="num" id="totCustoSem">R$ 12.000,00</td>
-            <td class="num" id="totCustoCom">R$ 7.309,80</td>
-            <td class="num beneficio-pos" id="totCustoDif">+R$ 4.690,20</td>
+            <td class="num texto-vermelho" id="totCustoSem">R$ 12.000,00</td>
+            <td class="num texto-vermelho" id="totCustoCom">R$ 7.309,80</td>
+            <td class="num beneficio-pos" id="totCustoDif">R$ 4.690,20</td>
           </tr>
           <tr class="destaque-linha">
             <td>Receita Líquida Mensal (Empresa)</td>
@@ -382,14 +433,39 @@
             <td class="num" id="liqCom">R$ 52.690,20</td>
             <td class="num" id="liqDif">-R$ 35.309,80</td>
           </tr>
+          <tr class="destaque-linha">
+            <td>Economia Anual Projetada (12 Meses)</td>
+            <td class="num">—</td>
+            <td class="num beneficio-pos" id="ecoAnualCom">R$ 56.282,40</td>
+            <td class="num beneficio-pos" id="ecoAnualDif">R$ 56.282,40</td>
+          </tr>
         </tbody>
       </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">4. BASE JURÍDICA E TECNOLOGIA</div>
+      <div class="juridico-item">
+        <div class="juridico-titulo">Split na Origem e Segregação de Receita</div>
+        <div class="juridico-texto">A divisão automática na liquidação permite que cada participante receba diretamente sua parcela financeira, evitando que o estabelecimento centralize e tribute valores pertencentes a terceiros/parceiros, conforme a estrutura contratual e fiscal aplicável ao modelo de negócio.</div>
+      </div>
+      <div class="juridico-item">
+        <div class="juridico-titulo">Transparência, Auditoria e Rastreabilidade</div>
+        <div class="juridico-texto">As movimentações e regras de split são registradas de forma rastreável, facilitando a conciliação financeira, a prestação de contas e o alinhamento contábil da operação.</div>
+      </div>
+      <div class="juridico-item">
+        <div class="juridico-titulo">Caráter Estimativo e Consultivo</div>
+        <div class="juridico-texto">Os valores apresentados neste simulador são estimativas comerciais para apoio à análise financeira e tributária, devendo ser validados com a contabilidade e a assessoria jurídica do cliente antes da implantação.</div>
+      </div>
     </div>
   </div>
 
   <script>
     function num(id) {
       var el = document.getElementById(id);
+      if (!el) {
+        return 0;
+      }
       var val = parseFloat(el.value);
       return isNaN(val) ? 0 : val;
     }
@@ -449,16 +525,16 @@
 
       var custoVorx = fat * vorxPct;
       var custoPos = posUnit * posQtd;
-      var custoServ = custoVorx + cappta + custoPos;
+      var custoServCom = custoVorx + cappta + custoPos;
+      var custoServSem = num("custoServSem");
 
       setTexto("custoVorxValor", moeda(custoVorx));
       setTexto("custoCapptaValor", moeda(cappta));
       setTexto("custoPosTotal", moeda(custoPos));
-      setTexto("custoServicoTotal", moeda(custoServ));
+      setTexto("custoServicoTotal", moeda(custoServCom));
 
       var baseSem = fat;
       var baseCom = valEmp;
-      var baseDif = baseCom - baseSem;
 
       var impSem = baseSem * aliq;
       var impCom = baseCom * aliq;
@@ -468,44 +544,51 @@
       var antComVal = fat * antComPct;
       var antDifVal = antSemVal - antComVal;
 
-      var servDif = -custoServ;
+      var servDif = custoServSem - custoServCom;
 
-      var totCustoSem = impSem + antSemVal;
-      var totCustoCom = impCom + antComVal + custoServ;
+      var totCustoSem = impSem + antSemVal + custoServSem;
+      var totCustoCom = impCom + antComVal + custoServCom;
       var totCustoDif = totCustoSem - totCustoCom;
 
       var liqSem = fat - totCustoSem;
       var liqCom = valEmp - totCustoCom;
       var liqDif = liqCom - liqSem;
 
+      var ecoMensal = totCustoSem - totCustoCom;
+      var ecoAnual = ecoMensal * 12;
+
       setTexto("baseSem", moeda(baseSem));
       setTexto("baseCom", moeda(baseCom));
-      setTexto("baseDif", moeda(baseDif));
+      setTexto("baseDif", "");
 
       setTexto("impSem", moeda(impSem));
       setTexto("impCom", moeda(impCom));
-      setTexto("impDif", (impDif >= 0 ? "+" : "") + moeda(impDif));
+      setTexto("impDif", moeda(impDif));
 
       setTexto("antSem", moeda(antSemVal));
       setTexto("antCom", moeda(antComVal));
-      setTexto("antDif", (antDifVal >= 0 ? "+" : "") + moeda(antDifVal));
+      setTexto("antDif", moeda(antDifVal));
 
-      setTexto("servCom", moeda(custoServ));
+      setTexto("servCom", moeda(custoServCom));
       setTexto("servDif", moeda(servDif));
 
       setTexto("totCustoSem", moeda(totCustoSem));
       setTexto("totCustoCom", moeda(totCustoCom));
-      setTexto("totCustoDif", (totCustoDif >= 0 ? "+" : "") + moeda(totCustoDif));
+      setTexto("totCustoDif", moeda(totCustoDif));
 
       setTexto("liqSem", moeda(liqSem));
       setTexto("liqCom", moeda(liqCom));
-      setTexto("liqDif", (liqDif >= 0 ? "+" : "") + moeda(liqDif));
+      setTexto("liqDif", moeda(liqDif));
+
+      setTexto("ecoAnualCom", moeda(ecoAnual));
+      setTexto("ecoAnualDif", moeda(ecoAnual));
     }
 
     function restaurarPadrao() {
       document.getElementById("segmento").value = "Academia";
       document.getElementById("faturamento").value = "100000";
       document.getElementById("aliquota").value = "12";
+      document.getElementById("prazoLiquidacao").value = "D+30";
       document.getElementById("antecipacaoSem").value = "0";
       document.getElementById("antecipacaoCom").value = "0";
       document.getElementById("taxaVorxPct").value = "0";
@@ -514,6 +597,7 @@
       document.getElementById("qtdPos").value = "1";
       document.getElementById("pctEmpresa").value = "60";
       document.getElementById("pctParceiro").value = "40";
+      document.getElementById("custoServSem").value = "0";
       calcular();
     }
 
