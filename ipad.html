@@ -91,6 +91,15 @@
       padding-bottom: 6px;
       margin: 0 0 10px 0;
     }
+    .sub-banner {
+      background: #db2777;
+      color: #ffffff;
+      font-weight: bold;
+      font-size: 13px;
+      padding: 8px 10px;
+      border-radius: 6px 6px 0 0;
+      margin-top: 8px;
+    }
     .campo-linha {
       margin-bottom: 10px;
       overflow: hidden;
@@ -139,8 +148,15 @@
       text-align: left;
       border: 1px solid #e2e8f0;
     }
-    th.num, td.num {
+    th.sub-th {
+      background: #334155;
+      color: #ffffff;
+    }
+    th.num, td.num, th.centro, td.centro {
       text-align: right;
+    }
+    th.centro, td.centro {
+      text-align: center;
     }
     td {
       padding: 7px 6px;
@@ -190,25 +206,36 @@
       color: #15803d;
       font-weight: bold;
     }
-    .juridico-item {
-      margin-bottom: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px dashed #e2e8f0;
-    }
-    .juridico-item:last-child {
-      border-bottom: none;
-      margin-bottom: 0;
-      padding-bottom: 0;
-    }
-    .juridico-titulo {
+    .sim-ok {
+      color: #15803d;
       font-weight: bold;
-      color: #3b0764;
-      font-size: 13px;
-      margin-bottom: 3px;
     }
-    .juridico-texto {
+    .nao-x {
+      color: #dc2626;
+      font-weight: bold;
+    }
+    .pilar-box {
+      padding: 9px 6px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .pilar-box:last-child {
+      border-bottom: none;
+    }
+    .pilar-nome {
+      font-weight: bold;
+      color: #0f172a;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+    .pilar-desc {
       font-size: 12px;
       color: #334155;
+    }
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+      padding: 8px 0 16px 0;
     }
   </style>
 </head>
@@ -323,14 +350,14 @@
       <div class="campo-linha">
         <div class="campo-label">Participação da Empresa Principal (%)</div>
         <div class="campo-input-wrap">
-          <input type="number" id="pctEmpresa" value="60" step="1" min="0" max="100" oninput="calcular()" onchange="calcular()">
+          <input type="number" id="pctEmpresa" value="60" step="1" min="0" max="100" oninput="aoAlterarDivisao('empresa')" onchange="aoAlterarDivisao('empresa')">
         </div>
       </div>
 
       <div class="campo-linha">
         <div class="campo-label">Participação do Parceiro — Ex: Profissional (%)</div>
         <div class="campo-input-wrap">
-          <input type="number" id="pctParceiro" value="40" step="1" min="0" max="100" oninput="calcular()" onchange="calcular()">
+          <input type="number" id="pctParceiro" value="40" step="1" min="0" max="100" oninput="aoAlterarDivisao('parceiro')" onchange="aoAlterarDivisao('parceiro')">
         </div>
       </div>
 
@@ -443,21 +470,100 @@
       </table>
     </div>
 
-    <div class="card">
-      <div class="card-title">4. BASE JURÍDICA E REFERÊNCIAS LEGAIS</div>
-      <div class="juridico-item">
-        <div class="juridico-titulo">O que é o Split na Origem e por que evita bitributação</div>
-        <div class="juridico-texto">Na operação tradicional, o valor total passa pela conta da empresa principal antes do repasse aos parceiros ou profissionais, o que pode gerar dupla incidência de tributos sobre a mesma receita. Com o split de pagamentos, cada parte recebe diretamente o que lhe cabe na liquidação, evitando que valores de terceiros inflen indevidamente a base tributável da empresa.</div>
-      </div>
-      <div class="juridico-item">
-        <div class="juridico-titulo">Principais Referências Legais e Regulatórias</div>
-        <div class="juridico-texto">A estrutura apoia-se em normas como a Lei nº 12.865/2013 e regulamentações do Banco Central (CMN/BCB) sobre arranjos e instituições de pagamento; princípios do Código Tributário Nacional (CTN, arts. 110 e 121) e regras de apuração de tributos (como Simples Nacional — LC nº 123/2006 — e regimes do lucro presumido/real sobre receitas próprias); além de legislações setoriais de parcerias (como a Lei nº 13.352/2016 — Lei do Salão-Parceiro — e contratos de parceria/comissionamento/sublocação conforme o segmento).</div>
-      </div>
-      <div class="juridico-item">
-        <div class="juridico-titulo">Cuidados Práticos e Caráter Estimativo</div>
-        <div class="juridico-texto">Para que o benefício fiscal e jurídico seja seguro na prática, é fundamental ter contratos bem redigidos entre a empresa e os parceiros e manter a contabilidade alinhada à divisão dos valores. Os números deste simulador são estimativas comerciais para apoiar a conversa com o cliente e não substituem orientação contábil, fiscal ou jurídica.</div>
-      </div>
+    <div class="banner">
+      <h1>VORX PAY | SEGURANÇA JURÍDICA, REGULAÇÃO E DIFERENCIAIS</h1>
+      <p>Resumo executivo para apoio comercial</p>
     </div>
+
+    <div class="card">
+      <div class="sub-banner">A. COMPARATIVO TECNOLÓGICO E OPERACIONAL</div>
+      <table>
+        <thead>
+          <tr>
+            <th class="sub-th">Funcionalidade / Serviço</th>
+            <th class="sub-th centro">Vorx Pay</th>
+            <th class="sub-th centro">Adquirentes Tradicionais</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Repasses por split de recebíveis</td>
+            <td class="centro sim-ok">&#10003; Sim</td>
+            <td class="centro nao-x">&#10007; Não</td>
+          </tr>
+          <tr>
+            <td>Split na origem (reduz sobreposição de impostos)</td>
+            <td class="centro sim-ok">&#10003; Sim</td>
+            <td class="centro nao-x">&#10007; Não</td>
+          </tr>
+          <tr>
+            <td>Autenticação 3DS em vendas por link de pagamento</td>
+            <td class="centro sim-ok">&#10003; Sim</td>
+            <td class="centro nao-x">&#10007; Não</td>
+          </tr>
+          <tr>
+            <td>Maquininha, Pix, boleto e link no mesmo painel</td>
+            <td class="centro sim-ok">&#10003; Sim</td>
+            <td class="centro nao-x">&#10007; Não</td>
+          </tr>
+          <tr>
+            <td>Consultoria sobre elisão fiscal e planejamento tributário</td>
+            <td class="centro sim-ok">&#10003; Sim</td>
+            <td class="centro nao-x">&#10007; Não</td>
+          </tr>
+          <tr>
+            <td>Atendimento consultivo e 100% humanizado</td>
+            <td class="centro sim-ok">&#10003; Sim</td>
+            <td class="centro nao-x">&#10007; Não</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="sub-banner">B. PILARES REGULATÓRIOS E MODELOS OPERACIONAIS</div>
+      <table>
+        <thead>
+          <tr>
+            <th class="sub-th">Pilar / Conceito e Fundamento Técnico e Jurídico</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div class="pilar-nome">1. Infraestrutura Regulada (BCB)</div>
+              <div class="pilar-desc">Operação processada sobre a infraestrutura da <strong>Cappta</strong> (Instituição de Pagamento autorizada pelo Banco Central do Brasil), em conformidade com a <strong>Lei nº 12.865/2013</strong>, <strong>Resolução BCB nº 150/2021</strong> e registro obrigatório de Unidades de Recebíveis (URs) na registradora <strong>CERC</strong> (<strong>Resolução BCB nº 264/2022</strong>).</div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="pilar-nome">2. Split Puro (Segregação na Origem)</div>
+              <div class="pilar-desc">A transação nasce dividida desde a captura, direcionando cada parcela diretamente ao CNPJ/CPF dos participantes envolvidos, acompanhada da emissão de documentos fiscais (NFS-e/NF-e) individuais diretamente ao consumidor final.</div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="pilar-nome">3. Split com Transferência a Terceiros</div>
+              <div class="pilar-desc">Modelo baseado na cessão de crédito / unidades de recebíveis (<strong>Código Civil, arts. 286 a 298</strong>), indicado para quitação automatizada de fornecedores ou prestadores de retaguarda que não possuem relação direta com o cliente final.</div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="pilar-nome">4. Conformidade Fiscal (DIMP / e-Financeira)</div>
+              <div class="pilar-desc">O reporte das operações financeiras aos Fiscos Estaduais e à Receita Federal (<strong>Ato COTEPE/ICMS — DIMP e e-Financeira</strong>) reflete exatamente o valor efetivamente liquidado para cada participante, garantindo rastreabilidade e transparência.</div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="pilar-nome">5. Preparação para Reforma Tributária</div>
+              <div class="pilar-desc">Alinhado à <strong>Lei Complementar 214/2025</strong> (IBS e CBS), que institui o recolhimento de tributos via split payment na liquidação financeira da transação.</div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="footer-note">VORX PAY · Simulador Interativo de Split de Recebíveis (v12)</div>
   </div>
 
   <script>
@@ -487,6 +593,39 @@
       if (el) {
         el.innerHTML = txt;
       }
+    }
+
+    function aoAlterarDivisao(origem) {
+      var empEl = document.getElementById("pctEmpresa");
+      var parcEl = document.getElementById("pctParceiro");
+      if (!empEl || !parcEl) {
+        calcular();
+        return;
+      }
+
+      if (origem === "empresa") {
+        if (empEl.value !== "") {
+          var empVal = parseFloat(empEl.value);
+          if (!isNaN(empVal)) {
+            if (empVal < 0) empVal = 0;
+            if (empVal > 100) empVal = 100;
+            empEl.value = empVal;
+            parcEl.value = Math.round((100 - empVal) * 100) / 100;
+          }
+        }
+      } else if (origem === "parceiro") {
+        if (parcEl.value !== "") {
+          var parcVal = parseFloat(parcEl.value);
+          if (!isNaN(parcVal)) {
+            if (parcVal < 0) parcVal = 0;
+            if (parcVal > 100) parcVal = 100;
+            parcEl.value = parcVal;
+            empEl.value = Math.round((100 - parcVal) * 100) / 100;
+          }
+        }
+      }
+
+      calcular();
     }
 
     function aoMudarPrazo() {
