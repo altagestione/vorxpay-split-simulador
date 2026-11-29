@@ -429,9 +429,9 @@
           </tr>
           <tr class="destaque-linha">
             <td>Receita Líquida Mensal (Empresa)</td>
-            <td class="num" id="liqSem">R$ 88.000,00</td>
+            <td class="num" id="liqSem">R$ 48.000,00</td>
             <td class="num" id="liqCom">R$ 52.690,20</td>
-            <td class="num" id="liqDif">R$ 0,00</td>
+            <td class="num" id="liqDif">R$ 4.690,20</td>
           </tr>
           <tr class="destaque-linha">
             <td>Economia Anual Projetada (12 Meses)</td>
@@ -444,22 +444,18 @@
     </div>
 
     <div class="card">
-      <div class="card-title">4. BASE JURÍDICA E TECNOLOGIA</div>
+      <div class="card-title">4. BASE JURÍDICA E REFERÊNCIAS LEGAIS</div>
       <div class="juridico-item">
-        <div class="juridico-titulo">Split de Pagamentos na Origem e Segregação Financeira</div>
-        <div class="juridico-texto">O split na liquidação realiza a divisão automática dos recebíveis conforme parâmetros previamente definidos, direcionando diretamente à empresa principal e aos parceiros/profissionais suas respectivas parcelas financeiras, sem que os valores destinados a terceiros transitem como receita própria da empresa principal.</div>
+        <div class="juridico-titulo">O que é o Split na Origem e por que evita bitributação</div>
+        <div class="juridico-texto">Na operação tradicional, o valor total passa pela conta da empresa principal antes do repasse aos parceiros ou profissionais, o que pode gerar dupla incidência de tributos sobre a mesma receita. Com o split de pagamentos, cada parte recebe diretamente o que lhe cabe na liquidação, evitando que valores de terceiros inflen indevidamente a base tributável da empresa.</div>
       </div>
       <div class="juridico-item">
-        <div class="juridico-titulo">Prevenção à Bitributação e Base de Cálculo Tributária</div>
-        <div class="juridico-texto">Ao segregar na origem os repasses devidos a parceiros ou profissionais habilitados, reduz-se o risco de que valores pertencentes a terceiros sejam indevidamente incluídos na base de cálculo de tributos incidentes sobre a receita bruta do estabelecimento, observadas as normas fiscais e os contratos vigentes de cada operação.</div>
+        <div class="juridico-titulo">Principais Referências Legais e Regulatórias</div>
+        <div class="juridico-texto">A estrutura apoia-se em normas como a Lei nº 12.865/2013 e regulamentações do Banco Central (CMN/BCB) sobre arranjos e instituições de pagamento; princípios do Código Tributário Nacional (CTN, arts. 110 e 121) e regras de apuração de tributos (como Simples Nacional — LC nº 123/2006 — e regimes do lucro presumido/real sobre receitas próprias); além de legislações setoriais de parcerias (como a Lei nº 13.352/2016 — Lei do Salão-Parceiro — e contratos de parceria/comissionamento/sublocação conforme o segmento).</div>
       </div>
       <div class="juridico-item">
-        <div class="juridico-titulo">Arranjos de Pagamento, Liquidação e Rastreabilidade</div>
-        <div class="juridico-texto">A operação apoia-se em infraestrutura de pagamentos e liquidação com registro detalhado de cada transação e divisão, proporcionando rastreabilidade, transparência entre as partes, facilidade de conciliação contábil e maior previsibilidade do fluxo de caixa.</div>
-      </div>
-      <div class="juridico-item">
-        <div class="juridico-titulo">Conformidade Contratual e Validação Contábil-Jurídica</div>
-        <div class="juridico-texto">A eficácia jurídica e tributária do split depende da formalização contratual adequada entre o estabelecimento e seus parceiros, bem como da correta classificação contábil e fiscal das receitas de cada parte. Este simulador tem caráter meramente estimativo e ilustrativo, não substituindo parecer contábil, fiscal ou jurídico.</div>
+        <div class="juridico-titulo">Cuidados Práticos e Caráter Estimativo</div>
+        <div class="juridico-texto">Para que o benefício fiscal e jurídico seja seguro na prática, é fundamental ter contratos bem redigidos entre a empresa e os parceiros e manter a contabilidade alinhada à divisão dos valores. Os números deste simulador são estimativas comerciais para apoiar a conversa com o cliente e não substituem orientação contábil, fiscal ou jurídica.</div>
       </div>
     </div>
   </div>
@@ -567,8 +563,8 @@
       var totCustoCom = impCom + antComVal + custoServCom;
       var totCustoDif = totCustoSem - totCustoCom;
 
-      var liqSem = fat - totCustoSem;
-      var liqCom = valEmp - totCustoCom;
+      var liqSem = baseCom - totCustoSem;
+      var liqCom = baseCom - totCustoCom;
       var liqDif = liqCom - liqSem;
 
       var ecoMensal = totCustoSem - totCustoCom;
