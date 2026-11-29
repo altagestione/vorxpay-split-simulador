@@ -265,16 +265,6 @@
       </div>
 
       <div class="campo-linha">
-        <div class="campo-label">Prazo de Liquidação Padrão</div>
-        <div class="campo-input-wrap">
-          <select id="prazoLiquidacao" onchange="calcular()">
-            <option value="D+1">D+1</option>
-            <option value="D+30" selected="selected">D+30</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="campo-linha">
         <div class="campo-label">Taxa de Antecipação Sem Split — Concorrência (%)</div>
         <div class="campo-input-wrap">
           <input type="number" id="antecipacaoSem" value="0" step="0.1" oninput="calcular()" onchange="calcular()">
@@ -282,9 +272,19 @@
       </div>
 
       <div class="campo-linha">
+        <div class="campo-label">Prazo de Liquidação Padrão</div>
+        <div class="campo-input-wrap">
+          <select id="prazoLiquidacao" onchange="aoMudarPrazo()">
+            <option value="D+1">D+1</option>
+            <option value="D+30" selected="selected">D+30</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="campo-linha">
         <div class="campo-label">Taxa de Antecipação Com Split — Vorx Pay (%)</div>
         <div class="campo-input-wrap">
-          <input type="number" id="antecipacaoCom" value="0" step="0.1" oninput="calcular()" onchange="calcular()">
+          <input type="number" id="antecipacaoCom" value="" step="0.01" oninput="calcular()" onchange="calcular()">
         </div>
       </div>
 
@@ -431,11 +431,11 @@
             <td>Receita Líquida Mensal (Empresa)</td>
             <td class="num" id="liqSem">R$ 88.000,00</td>
             <td class="num" id="liqCom">R$ 52.690,20</td>
-            <td class="num" id="liqDif">-R$ 35.309,80</td>
+            <td class="num" id="liqDif">R$ 0,00</td>
           </tr>
           <tr class="destaque-linha">
             <td>Economia Anual Projetada (12 Meses)</td>
-            <td class="num">—</td>
+            <td class="num" id="ecoAnualSem">R$ 0,00</td>
             <td class="num beneficio-pos" id="ecoAnualCom">R$ 56.282,40</td>
             <td class="num beneficio-pos" id="ecoAnualDif">R$ 56.282,40</td>
           </tr>
@@ -446,16 +446,20 @@
     <div class="card">
       <div class="card-title">4. BASE JURÍDICA E TECNOLOGIA</div>
       <div class="juridico-item">
-        <div class="juridico-titulo">Split na Origem e Segregação de Receita</div>
-        <div class="juridico-texto">A divisão automática na liquidação permite que cada participante receba diretamente sua parcela financeira, evitando que o estabelecimento centralize e tribute valores pertencentes a terceiros/parceiros, conforme a estrutura contratual e fiscal aplicável ao modelo de negócio.</div>
+        <div class="juridico-titulo">Split de Pagamentos na Origem e Segregação Financeira</div>
+        <div class="juridico-texto">O split na liquidação realiza a divisão automática dos recebíveis conforme parâmetros previamente definidos, direcionando diretamente à empresa principal e aos parceiros/profissionais suas respectivas parcelas financeiras, sem que os valores destinados a terceiros transitem como receita própria da empresa principal.</div>
       </div>
       <div class="juridico-item">
-        <div class="juridico-titulo">Transparência, Auditoria e Rastreabilidade</div>
-        <div class="juridico-texto">As movimentações e regras de split são registradas de forma rastreável, facilitando a conciliação financeira, a prestação de contas e o alinhamento contábil da operação.</div>
+        <div class="juridico-titulo">Prevenção à Bitributação e Base de Cálculo Tributária</div>
+        <div class="juridico-texto">Ao segregar na origem os repasses devidos a parceiros ou profissionais habilitados, reduz-se o risco de que valores pertencentes a terceiros sejam indevidamente incluídos na base de cálculo de tributos incidentes sobre a receita bruta do estabelecimento, observadas as normas fiscais e os contratos vigentes de cada operação.</div>
       </div>
       <div class="juridico-item">
-        <div class="juridico-titulo">Caráter Estimativo e Consultivo</div>
-        <div class="juridico-texto">Os valores apresentados neste simulador são estimativas comerciais para apoio à análise financeira e tributária, devendo ser validados com a contabilidade e a assessoria jurídica do cliente antes da implantação.</div>
+        <div class="juridico-titulo">Arranjos de Pagamento, Liquidação e Rastreabilidade</div>
+        <div class="juridico-texto">A operação apoia-se em infraestrutura de pagamentos e liquidação com registro detalhado de cada transação e divisão, proporcionando rastreabilidade, transparência entre as partes, facilidade de conciliação contábil e maior previsibilidade do fluxo de caixa.</div>
+      </div>
+      <div class="juridico-item">
+        <div class="juridico-titulo">Conformidade Contratual e Validação Contábil-Jurídica</div>
+        <div class="juridico-texto">A eficácia jurídica e tributária do split depende da formalização contratual adequada entre o estabelecimento e seus parceiros, bem como da correta classificação contábil e fiscal das receitas de cada parte. Este simulador tem caráter meramente estimativo e ilustrativo, não substituindo parecer contábil, fiscal ou jurídico.</div>
       </div>
     </div>
   </div>
@@ -463,7 +467,7 @@
   <script>
     function num(id) {
       var el = document.getElementById(id);
-      if (!el) {
+      if (!el || el.value === "") {
         return 0;
       }
       var val = parseFloat(el.value);
@@ -487,6 +491,19 @@
       if (el) {
         el.innerHTML = txt;
       }
+    }
+
+    function aoMudarPrazo() {
+      var prazoEl = document.getElementById("prazoLiquidacao");
+      var antComEl = document.getElementById("antecipacaoCom");
+      if (prazoEl && antComEl) {
+        if (prazoEl.value === "D+1") {
+          antComEl.value = "3.49";
+        } else {
+          antComEl.value = "";
+        }
+      }
+      calcular();
     }
 
     function calcular() {
@@ -580,6 +597,7 @@
       setTexto("liqCom", moeda(liqCom));
       setTexto("liqDif", moeda(liqDif));
 
+      setTexto("ecoAnualSem", moeda(0));
       setTexto("ecoAnualCom", moeda(ecoAnual));
       setTexto("ecoAnualDif", moeda(ecoAnual));
     }
@@ -588,9 +606,9 @@
       document.getElementById("segmento").value = "Academia";
       document.getElementById("faturamento").value = "100000";
       document.getElementById("aliquota").value = "12";
-      document.getElementById("prazoLiquidacao").value = "D+30";
       document.getElementById("antecipacaoSem").value = "0";
-      document.getElementById("antecipacaoCom").value = "0";
+      document.getElementById("prazoLiquidacao").value = "D+30";
+      document.getElementById("antecipacaoCom").value = "";
       document.getElementById("taxaVorxPct").value = "0";
       document.getElementById("custoCappta").value = "29.90";
       document.getElementById("custoPosUnit").value = "79.90";
