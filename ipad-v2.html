@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VORX PAY · Simulador de Split (v2 · iPad)</title>
+  <link rel="icon" type="image/png" href="./VorxPay_Avatar.png">
+  <link rel="apple-touch-icon" href="./VorxPay_Avatar.png">
+  <style>
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: -apple-system, Helvetica, Arial, sans-serif;
+      background-color: #f4f5f7;
+      color: #1e293b;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    .topbar {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .brand-left {
+      float: left;
+    }
+    .logo-img {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+    .brand-title {
+      font-weight: bold;
+      font-size: 16px;
+      color: #0f172a;
+      vertical-align: middle;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: #64748b;
+      vertical-align: middle;
+    }
+    .acoes-topo {
+      float: right;
+    }
+    .btn-acao {
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-left: 6px;
+    }
+    .btn-pdf {
+      background: #7e22ce;
+      color: #ffffff;
+      border: 1px solid #7e22ce;
+    }
+    .banner {
+      background: #7e22ce;
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .banner h1 {
+      margin: 0 0 4px 0;
+      font-size: 17px;
+    }
+    .banner p {
+      margin: 0;
+      font-size: 12px;
+      color: #f3e8ff;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: bold;
+      color: #581c87;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 6px;
+      margin: 0 0 10px 0;
+      text-transform: uppercase;
+    }
+    .sub-banner {
+      background: #db2777;
+      color: #ffffff;
+      font-weight: bold;
+      font-size: 13px;
+      padding: 8px 10px;
+      border-radius: 6px 6px 0 0;
+    }
+    .campo-linha {
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .campo-label {
+      float: left;
+      width: 60%;
+      font-size: 13px;
+      padding-top: 4px;
+    }
+    .campo-input-wrap {
+      float: right;
+      width: 38%;
+      text-align: right;
+    }
+    input[type="number"], select {
+      width: 125px;
+      padding: 5px 6px;
+      font-size: 13px;
+      background: #f3e8ff;
+      color: #3b0764;
+      border: 1px solid #c084fc;
+      border-radius: 5px;
+      font-weight: bold;
+      text-align: right;
+    }
+    select {
+      width: 155px;
+      text-align: left;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      font-size: 12px;
+    }
+    th {
+      background: #581c87;
+      color: #ffffff;
+      padding: 7px 6px;
+      text-align: left;
+      border: 1px solid #e2e8f0;
+    }
+    th.sub-th {
+      background: #334155;
+      color: #ffffff;
+    }
+    th.num, td.num {
+      text-align: right;
+    }
+    th.centro, td.centro {
+      text-align: center;
+    }
+    td {
+      padding: 7px 6px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .destaque-linha {
+      background: #faf5ff;
+      font-weight: bold;
+    }
+    .ok-msg {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #15803d;
+      font-weight: bold;
+    }
+    .err-msg {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #b91c1c;
+      font-weight: bold;
+    }
+    .texto-vermelho {
+      color: #dc2626;
+    }
+    .dif-normal {
+      color: #334155;
+      font-weight: normal;
+    }
+    .beneficio-pos {
+      color: #15803d;
+      font-weight: bold;
+    }
+    .sim-ok {
+      color: #15803d;
+      font-weight: bold;
+    }
+    .nao-x {
+      color: #dc2626;
+      font-weight: bold;
+    }
+    .pilar-nome {
+      font-weight: bold;
+      color: #0f172a;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+    .pilar-desc {
+      font-size: 12px;
+      color: #334155;
+    }
+    .quebra-pagina {
+      page-break-before: always;
+    }
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+      padding: 8px 0 16px 0;
+    }
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .no-print {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand-left">
+        <img src="./VorxPay_Avatar.png" alt="Vorx Pay" class="logo-img">
+        <span class="brand-title">VORX PAY</span>
+        <span class="brand-sub">· Split de Recebíveis (v2 · iPad)</span>
+      </div>
+      <div class="acoes-topo no-print">
+        <button type="button" class="btn-acao" onclick="restaurarPadrao()">Restaurar Padrão (v2)</button>
+        <button type="button" class="btn-acao btn-pdf" onclick="imprimirPdf()">Imprimir em PDF</button>
+      </div>
+    </div>
+
+    <div class="banner">
+      <h1>VORX PAY | SIMULADOR INTERATIVO DE SPLIT DE RECEBÍVEIS (ESTIMATIVA)</h1>
+      <p>Ferramenta comercial editável para demonstração de eficiência tributária e segregação de base</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">1. Parâmetros da Operação</div>
+
+      <div class="campo-linha">
+        <div class="campo-label">Segmento de Atuação</div>
+        <div class="campo-input-wrap">
+          <select id="segmento" onchange="calcular()">
+            <option value="Academia" selected="selected">Academia</option>
+            <option value="Clínica">Clínica</option>
+            <option value="Comércio">Comércio</option>
+            <option value="Franquia/Rede">Franquia/Rede</option>
+            <option value="Imobiliária">Imobiliária</option>
+            <option value="Oficina">Oficina</option>
+            <option value="Restaurante">Restaurante</option>
+            <option value="Salão">Salão</option>
+            <option value="Veterinária">Veterinária</option>
+            <option value="Vestuário">Vestuário</option>
+            <option value="Outro">Outro</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="campo-linha">
+        <div class="campo-label">Faturamento Bruto Mensal / Venda (R$)</div>
+        <div class="campo-input-wrap">
+          <input type="number" id="faturamento" value="100000" step="100" oninput="calcular()" onchange="calcular()">
+        </div>
+      </div>
+
+      <div class="campo-linha">
+        <div class="campo-label">Alíquota Efetiva de Imposto da Empresa (%)</div>
+        <div class="campo-input-wrap">
+          <input type="number" id="aliquota" value="12" step="0.1" oninput="calcular()" onchange="calcular()">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">2. Regra de Divisão (Split na Origem)</div>
+
+      <div class="campo-linha">
+        <div class="campo-label">Participação da Empresa Principal (%)</div>
+        <div class="campo-input-wrap">
+          <input type="number" id="pctEmpresa" value="60" step="1" min="0" max="100" oninput="aoAlterarDivisao('empresa')" onchange="aoAlterarDivisao('empresa')">
+        </div>
+      </div>
+
+      <div class="campo-linha">
+        <div class="campo-label">Participação do Parceiro — Ex: Profissional (%)</div>
+        <div class="campo-input-wrap">
+          <input type="number" id="pctParceiro" value="40" step="1" min="0" max="100" oninput="aoAlterarDivisao('parceiro')" onchange="aoAlterarDivisao('parceiro')">
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Participante</th>
+            <th class="num">% Divisão</th>
+            <th class="num">Valor Bruto (R$)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Empresa Principal</td>
+            <td class="num" id="tabPctEmpresa">60,0%</td>
+            <td class="num" id="tabValEmpresa">R$ 60.000,00</td>
+          </tr>
+          <tr>
+            <td>Parceiro (Ex: Profissional)</td>
+            <td class="num" id="tabPctParceiro">40,0%</td>
+            <td class="num" id="tabValParceiro">R$ 40.000,00</td>
+          </tr>
+          <tr class="destaque-linha">
+            <td>TOTAL DISTRIBUÍDO</td>
+            <td class="num" id="tabPctTotal">100,0%</td>
+            <td class="num" id="tabValTotal">R$ 100.000,00</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div id="statusSplit" class="ok-msg">Divisão 100% balanceada com o faturamento.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">3. Comparativo Tributário e Financeiro: Sem Split vs. Vorx Pay</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Indicador</th>
+            <th class="num">Sem Split</th>
+            <th class="num">Com Split</th>
+            <th class="num">Diferença</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Base Tributável (Empresa)</td>
+            <td class="num" id="baseSem">R$ 100.000,00</td>
+            <td class="num" id="baseCom">R$ 60.000,00</td>
+            <td class="num" id="baseDif"></td>
+          </tr>
+          <tr>
+            <td>Imposto Mensal (Empresa)</td>
+            <td class="num texto-vermelho" id="impSem">R$ 12.000,00</td>
+            <td class="num texto-vermelho" id="impCom">R$ 7.200,00</td>
+            <td class="num dif-normal" id="impDif">R$ 4.800,00</td>
+          </tr>
+          <tr class="destaque-linha">
+            <td>Receita Líquida Mensal da Empresa Principal</td>
+            <td class="num" id="liqSem">R$ 48.000,00</td>
+            <td class="num" id="liqCom">R$ 52.800,00</td>
+            <td class="num beneficio-pos" id="liqDif">+R$ 4.800,00</td>
+          </tr>
+          <tr class="destaque-linha">
+            <td>Economia Anual Projetada (12 Meses)</td>
+            <td class="num" id="ecoAnualSem">R$ 0,00</td>
+            <td class="num beneficio-pos" id="ecoAnualCom">R$ 57.600,00</td>
+            <td class="num beneficio-pos" id="ecoAnualDif">+R$ 57.600,00</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="quebra-pagina"></div>
+
+    <div class="banner">
+      <h1>VORX PAY | SEGURANÇA JURÍDICA, REGULAÇÃO E DIFERENCIAIS</h1>
+      <p>Resumo executivo para apoio comercial</p>
+    </div>
+
+    <div class="card">
+      <div class="sub-banner">A. COMPARATIVO TECNOLÓGICO E OPERACIONAL</div>
+      <table>
+        <thead>
+          <tr>
+            <th class="sub-th">Funcionalidade / Serviço</th>
+            <th class="sub-th centro">Vorx Pay</th>
+            <th class="sub-th centro">Adquirentes Tradicionais</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Repasses por split de recebíveis</td>
+            <td class="centro sim-ok">&#10003; Sim</td>
+            <td class="centro nao-x">&#10007; Não</td>
+          </tr>
+          <tr>
+            <td>Split na origem (reduz sobreposição de impostos)</td>
+            <td class="centro sim-ok">&#10003; Sim</td>
+            <td class="centro nao-x">&#10007; Não</td>
+          </tr>
+          <tr>
+            <td>Autenticação 3DS em vendas por link de pagamento</td>
+            <td class="centro sim-ok">&#10003; Sim</td>
+            <td class="centro nao-x">&#10007; Não</td>
+          </tr>
+          <tr>
+            <td>Maquininha, Pix, boleto e link no mesmo painel</td>
+            <td class="centro sim-ok">&#10003; Sim</td>
+            <td class="centro nao-x">&#10007; Não</td>
+          </tr>
+          <tr>
+            <td>Consultoria sobre elisão fiscal e planejamento tributário</td>
+            <td class="centro sim-ok">&#10003; Sim</td>
+            <td class="centro nao-x">&#10007; Não</td>
+          </tr>
+          <tr>
+            <td>Atendimento consultivo e 100% humanizado</td>
+            <td class="centro sim-ok">&#10003; Sim</td>
+            <td class="centro nao-x">&#10007; Não</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="sub-banner">B. PILARES REGULATÓRIOS E MODELOS OPERACIONAIS</div>
+      <table>
+        <thead>
+          <tr>
+            <th class="sub-th">Pilar / Conceito e Fundamento Técnico e Jurídico</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div class="pilar-nome">1. Infraestrutura Regulada (BCB)</div>
+              <div class="pilar-desc">Operação processada sobre a infraestrutura da <strong>Cappta</strong> (Instituição de Pagamento autorizada pelo Banco Central do Brasil), em conformidade com a <strong>Lei nº 12.865/2013</strong>, <strong>Resolução BCB nº 150/2021</strong> e registro obrigatório de Unidades de Recebíveis (URs) na registradora <strong>CERC</strong> (<strong>Resolução BCB nº 264/2022</strong>).</div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="pilar-nome">2. Split Puro (Segregação na Origem)</div>
+              <div class="pilar-desc">A transação nasce dividida desde a captura, direcionando cada parcela diretamente ao CNPJ/CPF dos participantes envolvidos, acompanhada da emissão de documentos fiscais (NFS-e/NF-e) individuais diretamente ao consumidor final.</div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="pilar-nome">3. Split com Transferência a Terceiros</div>
+              <div class="pilar-desc">Modelo baseado na cessão de crédito / unidades de recebíveis (<strong>Código Civil, arts. 286 a 298</strong>), indicado para quitação automatizada de fornecedores ou prestadores de retaguarda que não possuem relação direta com o cliente final.</div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="pilar-nome">4. Conformidade Fiscal (DIMP / e-Financeira)</div>
+              <div class="pilar-desc">O reporte das operações financeiras aos Fiscos Estaduais e à Receita Federal (<strong>Ato COTEPE/ICMS — DIMP e e-Financeira</strong>) reflete exatamente o valor efetivamente liquidado para cada participante, garantindo rastreabilidade e transparência.</div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="pilar-nome">5. Preparação para Reforma Tributária</div>
+              <div class="pilar-desc">Alinhado à <strong>Lei Complementar 214/2025</strong> (IBS e CBS), que institui o recolhimento de tributos via split payment na liquidação financeira da transação.</div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="footer-note">VORX PAY · Simulador Interativo de Split de Recebíveis (v2)</div>
+  </div>
+
+  <script>
+    function num(id) {
+      var el = document.getElementById(id);
+      if (!el || el.value === "") {
+        return 0;
+      }
+      var val = parseFloat(el.value);
+      return isNaN(val) ? 0 : val;
+    }
+
+    function moeda(v) {
+      var sinal = v < 0 ? "-" : "";
+      var abs = Math.abs(v).toFixed(2).replace(".", ",");
+      var partes = abs.split(",");
+      partes[0] = partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+      return sinal + "R$ " + partes[0] + "," + partes[1];
+    }
+
+    function pct(v) {
+      return v.toFixed(1).replace(".", ",") + "%";
+    }
+
+    function setTexto(id, txt) {
+      var el = document.getElementById(id);
+      if (el) {
+        el.innerHTML = txt;
+      }
+    }
+
+    function aoAlterarDivisao(origem) {
+      var empEl = document.getElementById("pctEmpresa");
+      var parcEl = document.getElementById("pctParceiro");
+      if (!empEl || !parcEl) {
+        calcular();
+        return;
+      }
+
+      if (origem === "empresa") {
+        if (empEl.value !== "") {
+          var empVal = parseFloat(empEl.value);
+          if (!isNaN(empVal)) {
+            if (empVal < 0) empVal = 0;
+            if (empVal > 100) empVal = 100;
+            empEl.value = empVal;
+            parcEl.value = Math.round((100 - empVal) * 100) / 100;
+          }
+        }
+      } else if (origem === "parceiro") {
+        if (parcEl.value !== "") {
+          var parcVal = parseFloat(parcEl.value);
+          if (!isNaN(parcVal)) {
+            if (parcVal < 0) parcVal = 0;
+            if (parcVal > 100) parcVal = 100;
+            parcEl.value = parcVal;
+            empEl.value = Math.round((100 - parcVal) * 100) / 100;
+          }
+        }
+      }
+
+      calcular();
+    }
+
+    function calcular() {
+      var fat = num("faturamento");
+      var aliq = num("aliquota") / 100;
+
+      var pctEmp = num("pctEmpresa");
+      var pctParc = num("pctParceiro");
+      var pctSoma = pctEmp + pctParc;
+
+      var valEmp = fat * (pctEmp / 100);
+      var valParc = fat * (pctParc / 100);
+      var valTot = valEmp + valParc;
+
+      setTexto("tabPctEmpresa", pct(pctEmp));
+      setTexto("tabPctParceiro", pct(pctParc));
+      setTexto("tabPctTotal", pct(pctSoma));
+      setTexto("tabValEmpresa", moeda(valEmp));
+      setTexto("tabValParceiro", moeda(valParc));
+      setTexto("tabValTotal", moeda(valTot));
+
+      var statusEl = document.getElementById("statusSplit");
+      if (Math.abs(pctSoma - 100) < 0.01) {
+        statusEl.className = "ok-msg";
+        statusEl.innerHTML = "Divisão 100% balanceada com o faturamento.";
+      } else {
+        statusEl.className = "err-msg";
+        statusEl.innerHTML = "Atenção: soma atual da divisão é " + pct(pctSoma) + " (ideal: 100,0%).";
+      }
+
+      var baseSem = fat;
+      var baseCom = valEmp;
+
+      var impSem = baseSem * aliq;
+      var impCom = baseCom * aliq;
+      var impDif = impSem - impCom;
+
+      var liqSem = valEmp - impSem;
+      var liqCom = valEmp - impCom;
+      var liqDif = liqCom - liqSem;
+
+      var ecoMensal = impSem - impCom;
+      var ecoAnual = ecoMensal * 12;
+
+      setTexto("baseSem", moeda(baseSem));
+      setTexto("baseCom", moeda(baseCom));
+      setTexto("baseDif", "");
+
+      setTexto("impSem", moeda(impSem));
+      setTexto("impCom", moeda(impCom));
+      setTexto("impDif", moeda(impDif));
+
+      setTexto("liqSem", moeda(liqSem));
+      setTexto("liqCom", moeda(liqCom));
+      setTexto("liqDif", (liqDif >= 0 ? "+" : "") + moeda(liqDif));
+
+      setTexto("ecoAnualSem", moeda(0));
+      setTexto("ecoAnualCom", moeda(ecoAnual));
+      setTexto("ecoAnualDif", (ecoAnual >= 0 ? "+" : "") + moeda(ecoAnual));
+    }
+
+    function restaurarPadrao() {
+      document.getElementById("segmento").value = "Academia";
+      document.getElementById("faturamento").value = "100000";
+      document.getElementById("aliquota").value = "12";
+      document.getElementById("pctEmpresa").value = "60";
+      document.getElementById("pctParceiro").value = "40";
+      calcular();
+    }
+
+    function imprimirPdf() {
+      window.print();
+    }
+
+    calcular();
+  </script>
+</body>
+</html>
