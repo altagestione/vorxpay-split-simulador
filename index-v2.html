@@ -55,7 +55,13 @@
       font-size: 12px;
       color: #64748b;
     }
-    .btn-reset {
+    .acoes-topo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-acao {
       background: #ffffff;
       color: #334155;
       border: 1px solid #cbd5e1;
@@ -64,9 +70,20 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
-    .btn-reset:hover {
+    .btn-acao:hover {
       background: #f8fafc;
+    }
+    .btn-pdf {
+      background: #7e22ce;
+      color: #ffffff;
+      border: 1px solid #7e22ce;
+    }
+    .btn-pdf:hover {
+      background: #6b21a8;
     }
     .banner {
       background: linear-gradient(135deg, #6b21a8, #9333ea);
@@ -228,6 +245,18 @@
         padding: 7px 6px;
       }
     }
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .card, .banner, .topbar {
+        box-shadow: none;
+      }
+    }
   </style>
 </head>
 <body>
@@ -240,7 +269,17 @@
           <div class="brand-sub">Split de Recebíveis (v2)</div>
         </div>
       </div>
-      <button type="button" class="btn-reset" onclick="restaurarPadrao()">Restaurar Padrão (v2)</button>
+      <div class="acoes-topo no-print">
+        <button type="button" class="btn-acao" onclick="restaurarPadrao()">Restaurar Padrão (v2)</button>
+        <button type="button" class="btn-acao btn-pdf" onclick="imprimirPdf()" title="Imprimir ou Salvar em PDF">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          <span>Imprimir em PDF</span>
+        </button>
+      </div>
     </div>
 
     <div class="banner">
@@ -586,6 +625,10 @@
       document.getElementById("pctEmpresa").value = "60";
       document.getElementById("pctParceiro").value = "40";
       calcular();
+    }
+
+    function imprimirPdf() {
+      window.print();
     }
 
     calcular();
