@@ -204,14 +204,14 @@
       font-weight: bold;
       color: #0f172a;
       font-size: 13px;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
     .pilar-desc {
       font-size: 12px;
       color: #334155;
     }
-    .quebra-pagina {
-      page-break-before: always;
+    .fim-pagina-1 {
+      page-break-after: always;
     }
     .footer-note {
       text-align: center;
@@ -223,9 +223,65 @@
       body {
         background: #ffffff;
         padding: 0;
+        font-size: 12px;
+        line-height: 1.28;
       }
       .no-print {
         display: none;
+      }
+      .banner {
+        padding: 8px 11px;
+        margin-bottom: 8px;
+      }
+      .banner h1 {
+        font-size: 14px;
+        margin-bottom: 2px;
+      }
+      .banner p {
+        font-size: 11px;
+      }
+      .card {
+        padding: 8px 10px;
+        margin-bottom: 8px;
+      }
+      .card-title {
+        font-size: 12px;
+        padding-bottom: 4px;
+        margin-bottom: 6px;
+      }
+      .sub-banner {
+        padding: 6px 8px;
+        font-size: 12px;
+      }
+      .campo-linha {
+        margin-bottom: 6px;
+      }
+      .campo-label {
+        font-size: 12px;
+        padding-top: 2px;
+      }
+      input[type="number"], select {
+        padding: 3px 5px;
+        font-size: 12px;
+      }
+      table {
+        margin-top: 4px;
+        font-size: 11px;
+      }
+      th, td {
+        padding: 4px 5px;
+      }
+      .pilar-nome {
+        font-size: 11.5px;
+        margin-bottom: 2px;
+      }
+      .pilar-desc {
+        font-size: 10.8px;
+        line-height: 1.25;
+      }
+      .footer-note {
+        padding: 4px 0 0 0;
+        font-size: 10.5px;
       }
     }
   </style>
@@ -333,7 +389,7 @@
       <div id="statusSplit" class="ok-msg">Divisão 100% balanceada com o faturamento.</div>
     </div>
 
-    <div class="card">
+    <div class="card fim-pagina-1">
       <div class="card-title">3. Comparativo Tributário e Financeiro: Sem Split vs. Vorx Pay</div>
       <table>
         <thead>
@@ -372,8 +428,6 @@
         </tbody>
       </table>
     </div>
-
-    <div class="quebra-pagina"></div>
 
     <div class="banner">
       <h1>VORX PAY | SEGURANÇA JURÍDICA, REGULAÇÃO E DIFERENCIAIS</h1>
@@ -466,9 +520,8 @@
           </tr>
         </tbody>
       </table>
+      <div class="footer-note">VORX PAY · Simulador Interativo de Split de Recebíveis (v2)</div>
     </div>
-
-    <div class="footer-note">VORX PAY · Simulador Interativo de Split de Recebíveis (v2)</div>
   </div>
 
   <script>
